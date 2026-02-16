@@ -290,6 +290,8 @@ impl<'a> TxBuilder<'a> {
             timeout_height: 0, // will be set later so we don't get delayed by other async calls before we send
             extension_options: Default::default(),
             non_critical_extension_options: Default::default(),
+            unordered: false,
+            timeout_timestamp: None,
         };
 
         if let Some(middleware) = self.middleware_map_body.as_ref() {
