@@ -64,19 +64,15 @@ async-broadcast = "0.7.2"
 rand = "0.9.1"
 
 # Cosmos
-cosmwasm-std = "3.0.1"
-cosmwasm-schema = "3.0.1"
-cw-storage-plus = {version = "3.0.0", features = ["macro"] }
-tendermint = { git = "https://github.com/permissionlessweb/tendermint-rs", features = ["secp256k1"] }
-tendermint-rpc = { git = "https://github.com/permissionlessweb/tendermint-rs", default-features = false }
+cosmwasm-std = { git = "https://github.com/permissionlessweb/cosmwasm" }
+cosmwasm-schema = { git = "https://github.com/permissionlessweb/cosmwasm" }
+cw-storage-plus = { git = "https://github.com/permissionlessweb/cw-storage-plus", features = ["macro"] }
+tendermint = { git = "https://github.com/permissionlessweb/tendermint-rs", branch = "main",  features = ["secp256k1"] }
+tendermint-rpc = { git = "https://github.com/permissionlessweb/tendermint-rs", branch = "main",  default-features = false }
 
 # Proto
-cosmos-sdk-proto = { git = "https://github.com/permissionlessweb/cosmos-rust", default-features = false, features = [
-    "std",
-    "cosmwasm",
-    "grpc",
-] }
-tendermint-proto = { git = "https://github.com/permissionlessweb/tendermint-rs", default-features = false }
+cosmos-sdk-proto = { git = "https://github.com/permissionlessweb/cosmos-rust", default-features = false, features = ["std","cosmwasm","grpc",] }
+tendermint-proto = { git = "https://github.com/permissionlessweb/tendermint-rs", branch = "main", default-features = false }
 
 # Wasm
 tonic-web-wasm-client = "0.8.0"
