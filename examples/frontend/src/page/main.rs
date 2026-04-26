@@ -2,7 +2,8 @@ mod block;
 mod contract;
 mod sidebar;
 pub mod wallet;
-
+use crate::page::module_interface::ModuleInterface;
+use crate::page::module_tabs::ModuleTabs;
 use crate::prelude::*;
 use block::events::BlockEventsUi;
 use contract::{ContractExecuteUi, ContractInstantiateUi, ContractQueryUi, ContractUploadUi};
@@ -38,29 +39,33 @@ impl MainUi {
         });
 
         html!("div", {
-            .class(&*CONTAINER)
-            .children([
-                html!("div", {
-                    .class(&*SIDEBAR)
-                    .child(sidebar::Sidebar::new().render())
-                }),
-                html!("div", {
-                    .class(&*CONTENT)
-                    .child_signal(Route::signal().map(|route| {
-                        match route {
-                            Route::WalletFaucet => Some(WalletFaucetUi::new().render()),
-                            Route::ContractUpload => Some(ContractUploadUi::new().render()),
-                            Route::ContractInstantiate => Some(ContractInstantiateUi::new().render()),
-                            Route::ContractExecute => Some(ContractExecuteUi::new().render()),
-                            Route::ContractQuery => Some(ContractQueryUi::new().render()),
-                            Route::BlockEvents => Some(BlockEventsUi::new().render()),
-                            _ => {
-                                None
+            .child(ModuleTabs::new().render())
+            .child(html!("div", {
+                .class(&*CONTAINER)
+                .children([
+                    html!("div", {
+                        .class(&*SIDEBAR)
+                        .child(sidebar::Sidebar::new().render())
+                    }),
+                    html!("div", {
+                        .class(&*CONTENT)
+                        .child_signal(Route::signal().map(|route| {
+                            match route {
+                                Route::WalletFaucet => Some(WalletFaucetUi::new().render()),
+                                Route::ContractUpload => Some(ContractUploadUi::new().render()),
+                                Route::ContractInstantiate => Some(ContractInstantiateUi::new().render()),
+                                Route::ContractExecute => Some(ContractExecuteUi::new().render()),
+                                Route::ContractQuery => Some(ContractQueryUi::new().render()),
+                                Route::BlockEvents => Some(BlockEventsUi::new().render()),
+                                Route::ModuleSmartAccount  => Some(ModuleInterface::new().render()),
+                                _ => {
+                                    None
+                                }
                             }
-                        }
-                    }))
-                })
-            ])
+                        }))
+                    })
+                ])
+            }))
         })
     }
 }

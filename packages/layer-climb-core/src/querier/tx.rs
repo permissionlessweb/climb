@@ -23,13 +23,21 @@ impl QueryClient {
                     .simulate(req)
                     .await
                     .map(|res| res.into_inner())
-                    .map_err(|e| anyhow!("couldn't simulate tx: {e:?}"))
+                    .map_err(|e| {
+                        tracing::error!(error = %e, message = %e.message(), "simulate_tx failed");
+                        e
+                    })
+                    .context("couldn't simulate tx")
             }
             ConnectionMode::Rpc => self
                 .rpc_client()?
                 .abci_protobuf_query("/cosmos.tx.v1beta1.Service/Simulate", req, None)
                 .await
-                .map_err(|e| anyhow!("couldn't simulate tx: {e:?}")),
+                .map_err(|e| {
+                    tracing::error!(error = %e, "simulate_tx (RPC) failed");
+                    e
+                })
+                .context("couldn't simulate tx"),
         }
     }
 

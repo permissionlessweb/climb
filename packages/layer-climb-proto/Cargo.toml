@@ -12,16 +12,16 @@ crate-type = ["lib"]
 [dependencies]
 ######## Workspace dependencies ########
 # Proto
-cosmos-sdk-proto = {workspace = true} 
-tendermint-proto = {workspace = true}
+cosmos-sdk-proto = { workspace = true } 
+tendermint-proto = { workspace = true }
 
 # Error handling
-thiserror = {workspace = true}
-anyhow = {workspace = true} 
+anyhow = { workspace = true } 
+thiserror = { workspace = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ibc-proto = { path = "../../../../ibc-proto-rs", default-features = false, features = ["client", "std"] }
 
 ######## Target-specific dependencies ########
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-ibc-proto = {version = "0.52.0", default-features = false, features = ["std", "client"]} 
-
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-ibc-proto = {version = "0.52.0", default-features = false, features = ["std", "client", "transport"]} 
+ibc-proto = { path = "../../../../ibc-proto-rs", default-features = false, features = ["client", "std"] }

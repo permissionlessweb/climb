@@ -13,6 +13,7 @@ pub enum Route {
     ContractExecute,
     ContractQuery,
     BlockEvents,
+    ModuleSmartAccount,
     NotFound,
 }
 
@@ -40,6 +41,7 @@ impl Route {
             ["contract", "execute"] => Self::ContractExecute,
             ["contract", "query"] => Self::ContractQuery,
             ["block", "events"] => Self::BlockEvents,
+            ["module", "smartaccount"] => Self::ModuleSmartAccount,
             _ => Self::NotFound,
         };
 
@@ -75,6 +77,7 @@ impl std::fmt::Display for Route {
             Route::ContractExecute => "contract/execute".to_string(),
             Route::ContractQuery => "contract/query".to_string(),
             Route::BlockEvents => "block/events".to_string(),
+            Route::ModuleSmartAccount => "module/smartaccount".to_string(),
             Route::NotFound => "404".to_string(),
         };
         write!(f, "{}", s)

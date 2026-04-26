@@ -58,6 +58,10 @@ pub struct TxBuilder<'a> {
 
     /// Middleware to run after the tx is broadcast
     pub middleware_map_resp: Option<Arc<Vec<SigningMiddlewareMapResp>>>,
+
+    /// Fee granter address for AuthZ fee delegation.
+    /// When set, the granter's account pays gas fees via Cosmos SDK FeeGrant.
+    pub fee_granter: Option<String>,
 }
 
 impl<'a> TxBuilder<'a> {
@@ -88,6 +92,7 @@ impl<'a> TxBuilder<'a> {
             broadcast_poll_timeout_duration: None,
             middleware_map_body: None,
             middleware_map_resp: None,
+            fee_granter: None,
         }
     }
 
@@ -123,6 +128,11 @@ impl<'a> TxBuilder<'a> {
 
     pub fn set_gas_simulate_multiplier(&mut self, gas_multiplier: f32) -> &mut Self {
         self.gas_simulate_multiplier = Some(gas_multiplier);
+        self
+    }
+
+    pub fn set_fee_granter(&mut self, granter: impl Into<String>) -> &mut Self {
+        self.fee_granter = Some(granter.into());
         self
     }
 
@@ -208,10 +218,14 @@ impl<'a> TxBuilder<'a> {
         // mutable so we can set the timeout_height here
         tx_body: &mut layer_climb_proto::tx::TxBody,
     ) -> Result<layer_climb_proto::abci::GasInfo> {
-        let fee = FeeCalculation::Simulation {
+        let mut fee = FeeCalculation::Simulation {
             chain_config: &self.querier.chain_config,
         }
         .calculate()?;
+
+        if let Some(ref granter) = self.fee_granter {
+            fee.granter = granter.clone();
+        }
 
         let simulate_tx_resp = self
             .querier
@@ -290,6 +304,8 @@ impl<'a> TxBuilder<'a> {
             timeout_height: 0, // will be set later so we don't get delayed by other async calls before we send
             extension_options: Default::default(),
             non_critical_extension_options: Default::default(),
+            unordered: false,
+            timeout_timestamp: None,
         };
 
         if let Some(middleware) = self.middleware_map_body.as_ref() {
@@ -312,7 +328,7 @@ impl<'a> TxBuilder<'a> {
                     .signer
                     .signer_info(
                         self.current_sequence().await?,
-                        layer_climb_proto::tx::signing::SignMode::Unspecified,
+                        layer_climb_proto::tx::SignMode::Unspecified,
                     )
                     .await?;
 
@@ -324,7 +340,7 @@ impl<'a> TxBuilder<'a> {
             }
         };
 
-        let fee = match self.gas_coin.clone() {
+        let mut fee = match self.gas_coin.clone() {
             Some(gas_coin) => FeeCalculation::RealCoin {
                 gas_coin,
                 gas_units,
@@ -337,11 +353,15 @@ impl<'a> TxBuilder<'a> {
             .calculate()?,
         };
 
+        if let Some(ref granter) = self.fee_granter {
+            fee.granter = granter.clone();
+        }
+
         let signer_info = self
             .signer
             .signer_info(
                 self.current_sequence().await?,
-                layer_climb_proto::tx::signing::SignMode::Direct,
+                layer_climb_proto::tx::SignMode::Direct,
             )
             .await?;
 
